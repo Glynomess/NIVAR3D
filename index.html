@@ -6,6 +6,20 @@
 <script>
 const tg = window.Telegram && window.Telegram.WebApp;
 if (tg) { tg.ready(); tg.expand(); if (tg.disableVerticalSwipes) tg.disableVerticalSwipes(); }
+
+// Весь экран и горизонтальное положение (Telegram на телефоне, версия 8.0+)
+if (tg && (tg.platform === 'android' || tg.platform === 'ios')) {
+  const modern = tg.isVersionAtLeast('8.0');
+  if (modern) tg.requestFullscreen();
+  const checkTurn = () => {
+    const wide = innerWidth > innerHeight;
+    const hint = document.getElementById('turnHint');
+    if (hint) hint.style.display = wide ? 'none' : 'flex';
+    if (wide && modern && !tg.isOrientationLocked) tg.lockOrientation();
+  };
+  addEventListener('resize', checkTurn);
+  addEventListener('DOMContentLoaded', checkTurn);
+}
 </script>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
@@ -1144,4 +1158,5 @@ function frame(now){
 }
 menu();$('fail').remove();requestAnimationFrame(frame);
 
-</script></body></html>
+</script><div id="turnHint" style="display:none;position:fixed;inset:0;z-index:9999;background:#15191c;color:#fff2cf;align-items:center;justify-content:center;text-align:center;font:700 22px Arial,sans-serif;padding:24px">Поверни телефон горизонтально ↻</div>
+</body></html>
